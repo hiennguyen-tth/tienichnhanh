@@ -1,0 +1,8 @@
+{
+  "buildCommand": "python3 build.py",
+  "outputDirectory": "public",
+  "trailingSlash": true,
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}

@@ -1,0 +1,31 @@
+<!--{"title":"Tính chỉ số BMI chuẩn cho người Việt (người châu Á) — Cân nặng lý tưởng","description":"Tính BMI theo chuẩn dành cho người châu Á (IDI & WPRO), biết mình gầy, bình thường hay thừa cân và khoảng cân nặng hợp lý theo chiều cao.","h1":"Tính chỉ số BMI","short":"BMI","category":"tool","icon":"⚖️","order":40,
+"faq":[["BMI bao nhiêu là bình thường với người Việt?","Theo phân loại dành cho người châu Á (IDI & WPRO), BMI từ 18,5 đến dưới 23 được xem là bình thường; từ 23 là thừa cân và từ 25 trở lên là béo phì."],
+["BMI có chính xác cho mọi người không?","BMI chỉ là chỉ số tham khảo nhanh. Nó không phân biệt cơ và mỡ, nên người tập thể hình, người cao tuổi, phụ nữ mang thai và trẻ em cần đánh giá theo cách khác và nên hỏi ý kiến bác sĩ."]]}-->
+<div class="box">
+  <div class="form">
+    <label>Chiều cao (cm)<input id="h" type="number" value="165"></label>
+    <label>Cân nặng (kg)<input id="w" type="number" step="0.1" value="60"></label>
+  </div>
+  <p style="margin-top:14px"><button class="btn" id="calc">Tính BMI</button></p>
+  <div class="result" id="out"></div>
+</div>
+<section class="article">
+<h2>Bảng phân loại BMI cho người châu Á</h2>
+<div class="scroll"><table><tr><th>BMI</th><th>Phân loại</th></tr>
+<tr><td>Dưới 18,5</td><td>Thiếu cân</td></tr><tr><td>18,5 – 22,9</td><td>Bình thường</td></tr>
+<tr><td>23 – 24,9</td><td>Thừa cân</td></tr><tr><td>25 – 29,9</td><td>Béo phì độ I</td></tr><tr><td>Từ 30</td><td>Béo phì độ II</td></tr></table></div>
+<p>Công thức: BMI = Cân nặng (kg) ÷ [Chiều cao (m)]². Kết quả chỉ mang tính tham khảo, không thay thế tư vấn y tế.</p>
+</section>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  function run(){
+    const h = (+$('h').value||0)/100, w = +$('w').value||0; if(!h||!w) return;
+    const b = w/(h*h);
+    const cls = b<18.5?'Thiếu cân':b<23?'Bình thường':b<25?'Thừa cân':b<30?'Béo phì độ I':'Béo phì độ II';
+    $('out').innerHTML = `<div class="big-num">${b.toFixed(1)}</div><p><span class="pill">${cls}</span></p>
+      <p>Cân nặng hợp lý cho chiều cao ${Math.round(h*100)} cm: <b>${(18.5*h*h).toFixed(1)} – ${(22.9*h*h).toFixed(1)} kg</b>.</p>`;
+  }
+  document.addEventListener('DOMContentLoaded', () => { $('calc').onclick = run; run(); });
+})();
+</script>

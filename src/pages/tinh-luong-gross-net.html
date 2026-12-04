@@ -1,0 +1,91 @@
+<!--{"title":"Tính lương Gross sang Net 2026 (và Net sang Gross) — Mới nhất","description":"Công cụ tính lương Gross sang Net và Net sang Gross 2026 theo biểu thuế TNCN 5 bậc, giảm trừ gia cảnh 15,5 triệu, BHXH 10,5%, lương tối thiểu vùng mới.","h1":"Tính lương Gross ⇄ Net 2026","short":"Lương Gross/Net","category":"tool","icon":"💰","order":10,
+"faq":[["Lương Gross và lương Net khác nhau thế nào?","Lương Gross là tổng thu nhập trước khi trừ bảo hiểm bắt buộc và thuế thu nhập cá nhân. Lương Net là số tiền thực nhận sau khi đã trừ các khoản đó."],
+["Năm 2026 lương bao nhiêu thì phải đóng thuế TNCN?","Với người không có người phụ thuộc, sau khi trừ bảo hiểm bắt buộc 10,5% và giảm trừ bản thân 15,5 triệu đồng/tháng, nếu còn thu nhập tính thuế thì mới phải nộp. Mức Gross khoảng 17,3 triệu đồng/tháng trở xuống thường chưa phải nộp thuế."],
+["Người lao động đóng bao nhiêu phần trăm bảo hiểm?","Người lao động đóng 8% BHXH, 1,5% BHYT và 1% BHTN, tổng 10,5% trên tiền lương đóng bảo hiểm. BHXH và BHYT tính tối đa trên 20 lần lương cơ sở; BHTN tính tối đa trên 20 lần lương tối thiểu vùng."],
+["Biểu thuế TNCN 2026 có mấy bậc?","Từ kỳ tính thuế 2026, biểu thuế lũy tiến còn 5 bậc: 5% (đến 10 triệu), 10% (10–30 triệu), 20% (30–60 triệu), 30% (60–100 triệu) và 35% (trên 100 triệu) trên thu nhập tính thuế mỗi tháng."]]}-->
+<div class="box">
+  <div class="form">
+    <label>Chiều tính
+      <select id="mode"><option value="g2n">Gross → Net</option><option value="n2g">Net → Gross</option></select></label>
+    <label><span id="lblIncome">Lương Gross (đồng/tháng)</span>
+      <input id="income" data-money inputmode="numeric" value="30000000"></label>
+    <label>Lương đóng bảo hiểm
+      <select id="insMode"><option value="full">Trên lương chính thức</option><option value="custom">Mức khác</option></select></label>
+    <label id="insWrap" style="display:none">Mức lương đóng BH (đồng)
+      <input id="insSalary" data-money inputmode="numeric" value="10000000"></label>
+    <label>Số người phụ thuộc
+      <input id="deps" type="number" min="0" max="10" value="0"></label>
+    <label>Vùng
+      <select id="region"><option value="5310000">Vùng I (HN, TP.HCM…)</option><option value="4730000">Vùng II</option><option value="4140000">Vùng III</option><option value="3700000">Vùng IV</option></select></label>
+  </div>
+  <p style="margin-top:14px"><button class="btn" id="calc">Tính lương</button></p>
+  <div class="result" id="out"></div>
+</div>
+
+<div class="note">Áp dụng: giảm trừ bản thân 15,5 triệu/tháng, người phụ thuộc 6,2 triệu/tháng (Nghị quyết 110/2025/UBTVQH15); biểu thuế 5 bậc (Luật Thuế TNCN 2025); lương cơ sở 2.530.000 đ từ 01/7/2026; lương tối thiểu vùng theo Nghị định 293/2025/NĐ-CP.</div>
+
+<section class="article">
+<h2>Cách tính lương Net từ lương Gross</h2>
+<p>Lương Net = Lương Gross − Bảo hiểm bắt buộc (10,5%) − Thuế thu nhập cá nhân.</p>
+<ol>
+<li><b>Bảo hiểm:</b> BHXH 8% + BHYT 1,5% + BHTN 1% tính trên lương đóng bảo hiểm (có mức trần).</li>
+<li><b>Thu nhập tính thuế</b> = Gross − Bảo hiểm − 15,5 triệu − 6,2 triệu × số người phụ thuộc.</li>
+<li><b>Thuế TNCN</b> tính lũy tiến từng phần theo 5 bậc bên dưới.</li>
+</ol>
+<h3>Biểu thuế TNCN 2026 (5 bậc)</h3>
+<div class="scroll"><table><tr><th>Bậc</th><th>Thu nhập tính thuế/tháng</th><th>Thuế suất</th></tr>
+<tr><td>1</td><td>Đến 10 triệu</td><td>5%</td></tr>
+<tr><td>2</td><td>Trên 10 – 30 triệu</td><td>10%</td></tr>
+<tr><td>3</td><td>Trên 30 – 60 triệu</td><td>20%</td></tr>
+<tr><td>4</td><td>Trên 60 – 100 triệu</td><td>30%</td></tr>
+<tr><td>5</td><td>Trên 100 triệu</td><td>35%</td></tr></table></div>
+</section>
+
+<script>
+(function(){
+  const BASE = 2530000, PERSONAL = 15500000, DEP = 6200000;
+  const BRACKETS = [[10e6,.05],[30e6,.10],[60e6,.20],[100e6,.30],[Infinity,.35]];
+  const $ = id => document.getElementById(id);
+  function tax(t){ let r=0, prev=0; for(const [cap,rate] of BRACKETS){ if(t<=prev) break; r += (Math.min(t,cap)-prev)*rate; prev=cap; } return r; }
+  function insurance(gross){
+    const region = +$('region').value;
+    const s = $('insMode').value==='custom' ? num($('insSalary').value) : gross;
+    const capA = 20*BASE, capU = 20*region;
+    const bhxh = Math.min(s,capA)*.08, bhyt = Math.min(s,capA)*.015, bhtn = Math.min(s,capU)*.01;
+    return {bhxh,bhyt,bhtn,total:bhxh+bhyt+bhtn};
+  }
+  function g2n(gross){
+    const ins = insurance(gross);
+    const deps = Math.max(0, +$('deps').value||0);
+    const ded = PERSONAL + deps*DEP;
+    const taxable = Math.max(0, gross - ins.total - ded);
+    const t = tax(taxable);
+    return {gross, ins, ded, taxable, t, net: gross - ins.total - t};
+  }
+  function n2g(net){ let lo=net, hi=net*2+1e7; for(let i=0;i<100;i++){ const m=(lo+hi)/2; if(g2n(m).net<net) lo=m; else hi=m; } return g2n(Math.round(hi)); }
+  function run(){
+    const v = num($('income').value);
+    const r = $('mode').value==='g2n' ? g2n(v) : n2g(v);
+    $('out').innerHTML = `
+      <p>${$('mode').value==='g2n'?'Lương Net thực nhận':'Lương Gross cần thỏa thuận'}:</p>
+      <div class="big-num">${VND($('mode').value==='g2n'?r.net:r.gross)}</div>
+      <div class="scroll" style="margin-top:12px"><table>
+      <tr><th>Khoản</th><th>Số tiền</th></tr>
+      <tr><td>Lương Gross</td><td>${VND(r.gross)}</td></tr>
+      <tr><td>BHXH (8%)</td><td>− ${VND(r.ins.bhxh)}</td></tr>
+      <tr><td>BHYT (1,5%)</td><td>− ${VND(r.ins.bhyt)}</td></tr>
+      <tr><td>BHTN (1%)</td><td>− ${VND(r.ins.bhtn)}</td></tr>
+      <tr><td>Giảm trừ gia cảnh</td><td>${VND(r.ded)}</td></tr>
+      <tr><td>Thu nhập tính thuế</td><td>${VND(r.taxable)}</td></tr>
+      <tr><td>Thuế TNCN</td><td>− ${VND(r.t)}</td></tr>
+      <tr><th>Lương Net</th><th>${VND(r.net)}</th></tr></table></div>`;
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    $('mode').onchange = () => { $('lblIncome').textContent = $('mode').value==='g2n' ? 'Lương Gross (đồng/tháng)' : 'Lương Net mong muốn (đồng/tháng)'; run(); };
+    $('insMode').onchange = () => { $('insWrap').style.display = $('insMode').value==='custom' ? '' : 'none'; run(); };
+    $('calc').onclick = run;
+    ['deps','region'].forEach(id => $(id).onchange = run);
+    run();
+  });
+})();
+</script>

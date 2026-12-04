@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính lãi tiết kiệm ngân hàng — Lãi đơn, lãi kép, gửi góp hàng tháng</title>
+<meta name="description" content="Tính tiền lãi gửi tiết kiệm có kỳ hạn, lãi nhập gốc (lãi kép) và gửi góp hàng tháng. Biết ngay số tiền nhận được khi đáo hạn.">
+<link rel="canonical" href="https://tienichnhanh.vercel.app/tinh-lai-tiet-kiem/">
+<meta name="google-adsense-account" content="ca-pub-2330743593269954">
+<meta property="og:title" content="Tính lãi tiết kiệm ngân hàng — Lãi đơn, lãi kép, gửi góp hàng tháng">
+<meta property="og:description" content="Tính tiền lãi gửi tiết kiệm có kỳ hạn, lãi nhập gốc (lãi kép) và gửi góp hàng tháng. Biết ngay số tiền nhận được khi đáo hạn.">
+<meta property="og:url" content="https://tienichnhanh.vercel.app/tinh-lai-tiet-kiem/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/site.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Tính lãi tiết kiệm", "url": "https://tienichnhanh.vercel.app/tinh-lai-tiet-kiem/", "description": "Tính tiền lãi gửi tiết kiệm có kỳ hạn, lãi nhập gốc (lãi kép) và gửi góp hàng tháng. Biết ngay số tiền nhận được khi đáo hạn.", "inLanguage": "vi", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "VND"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Lãi tiết kiệm được tính như thế nào?", "acceptedAnswer": {"@type": "Answer", "text": "Tiền lãi = Số tiền gửi × Lãi suất năm × Số ngày gửi ÷ 365. Công cụ này quy đổi theo tháng để ước tính nhanh."}}, {"@type": "Question", "name": "Lãi kép là gì?", "acceptedAnswer": {"@type": "Answer", "text": "Lãi kép là khi tiền lãi của kỳ trước được cộng vào gốc để tính lãi kỳ sau (tái tục gốc và lãi), giúp số tiền tăng nhanh hơn theo thời gian."}}, {"@type": "Question", "name": "Gửi góp hàng tháng có lợi không?", "acceptedAnswer": {"@type": "Answer", "text": "Gửi góp giúp hình thành thói quen tiết kiệm đều đặn. Mỗi khoản góp được hưởng lãi từ thời điểm gửi, nên tổng lãi thấp hơn so với gửi một lần cùng tổng số tiền ngay từ đầu."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2330743593269954" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="/"><span>⚡</span> Tiện Ích Nhanh</a>
+    <button class="menu-btn" aria-label="Mở menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  </div>
+  <nav class="wrap nav"><a href="/tinh-luong-gross-net/">💰 Lương Gross/Net</a><a href="/doi-lich-am-duong/">🌙 Lịch âm</a><a href="/tinh-lai-vay/">🏦 Lãi vay</a><a href="/tinh-lai-tiet-kiem/">🐷 Lãi tiết kiệm</a><a href="/tinh-bmi/">⚖️ BMI</a><a href="/sudoku-hang-ngay/">🧩 Sudoku</a><a href="/game-2048/">🔢 2048</a></nav>
+</header>
+<main class="wrap">
+<p class="crumb"><a href="/">Trang chủ</a> › Tính lãi tiết kiệm</p>
+<h1>Tính lãi tiết kiệm</h1>
+<div class="box">
+  <div class="form">
+    <label>Số tiền gửi ban đầu (đồng)<input id="p" data-money inputmode="numeric" value="100000000"></label>
+    <label>Gửi thêm mỗi tháng (đồng)<input id="add" data-money inputmode="numeric" value="0"></label>
+    <label>Lãi suất (%/năm)<input id="rate" type="number" step="0.1" value="5.5"></label>
+    <label>Thời gian (tháng)<input id="months" type="number" min="1" value="12"></label>
+    <label>Kỳ nhập lãi<select id="comp"><option value="0">Không nhập lãi (lãi đơn)</option><option value="1">Hàng tháng</option><option value="3">Mỗi 3 tháng</option><option value="6">Mỗi 6 tháng</option><option value="12">Mỗi năm</option></select></label>
+  </div>
+  <p style="margin-top:14px"><button class="btn" id="calc">Tính tiền lãi</button></p>
+  <div class="result" id="out"></div>
+</div>
+<section class="article">
+<h2>Mẹo gửi tiết kiệm hiệu quả</h2>
+<ul>
+<li>So sánh lãi suất giữa các ngân hàng — chênh lệch 0,5–1%/năm tạo khác biệt đáng kể với số tiền lớn.</li>
+<li>Gửi online thường có lãi suất cao hơn tại quầy.</li>
+<li>Chia nhỏ thành nhiều sổ để khi cần rút một phần không mất lãi của toàn bộ.</li>
+<li>Rút trước hạn thường chỉ được hưởng lãi không kỳ hạn rất thấp.</li>
+</ul>
+</section>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  function run(){
+    const P = num($('p').value), A = num($('add').value), r = (+$('rate').value||0)/1200, n = +$('months').value||1, c = +$('comp').value;
+    let bal = P, pending = 0, deposited = P, rows = [];
+    for(let k=1;k<=n;k++){
+      if(k>1){ bal += A; deposited += A; }
+      pending += bal*r;
+      if(c>0 && k % c === 0){ bal += pending; pending = 0; }
+      if(k<=60 || k===n) rows.push(`<tr><td>${k}</td><td>${VND(deposited)}</td><td>${VND(bal+pending-deposited)}</td><td>${VND(bal+pending)}</td></tr>`);
+    }
+    const total = bal + pending;
+    $('out').innerHTML = `<p>Số tiền nhận khi đáo hạn:</p><div class="big-num">${VND(total)}</div>
+      <p>Tổng tiền gửi: <b>${VND(deposited)}</b> · Tiền lãi: <b>${VND(total-deposited)}</b></p>
+      <div class="scroll"><table><tr><th>Tháng</th><th>Đã gửi</th><th>Lãi tích lũy</th><th>Tổng</th></tr>${rows.join('')}</table></div>`;
+  }
+  document.addEventListener('DOMContentLoaded', () => { $('calc').onclick = run; $('comp').onchange = run; run(); });
+})();
+</script>
+<section class="faq"><h2>Câu hỏi thường gặp</h2><details><summary>Lãi tiết kiệm được tính như thế nào?</summary><p>Tiền lãi = Số tiền gửi × Lãi suất năm × Số ngày gửi ÷ 365. Công cụ này quy đổi theo tháng để ước tính nhanh.</p></details><details><summary>Lãi kép là gì?</summary><p>Lãi kép là khi tiền lãi của kỳ trước được cộng vào gốc để tính lãi kỳ sau (tái tục gốc và lãi), giúp số tiền tăng nhanh hơn theo thời gian.</p></details><details><summary>Gửi góp hàng tháng có lợi không?</summary><p>Gửi góp giúp hình thành thói quen tiết kiệm đều đặn. Mỗi khoản góp được hưởng lãi từ thời điểm gửi, nên tổng lãi thấp hơn so với gửi một lần cùng tổng số tiền ngay từ đầu.</p></details></section>
+<section class="related"><h2>Công cụ khác</h2><div class="grid"><a class="card" href="/tinh-luong-gross-net/"><span class="ic">💰</span><b>Tính lương Gross ⇄ Net 2026</b></a><a class="card" href="/doi-lich-am-duong/"><span class="ic">🌙</span><b>Đổi lịch Âm ⇄ Dương</b></a><a class="card" href="/tinh-lai-vay/"><span class="ic">🏦</span><b>Tính lãi vay ngân hàng</b></a><a class="card" href="/tinh-bmi/"><span class="ic">⚖️</span><b>Tính chỉ số BMI</b></a><a class="card" href="/sudoku-hang-ngay/"><span class="ic">🧩</span><b>Sudoku hằng ngày</b></a><a class="card" href="/game-2048/"><span class="ic">🔢</span><b>Game 2048</b></a></div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Tiện Ích Nhanh</b> — công cụ tính toán và trò chơi miễn phí, chạy ngay trên trình duyệt, không cần đăng ký.</p>
+    <p><a href="/gioi-thieu/">Giới thiệu</a> · <a href="/lien-he/">Liên hệ</a> · <a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a> · <a href="/dieu-khoan/">Điều khoản</a></p>
+    <p class="muted">Cập nhật: 2026-12-04. Kết quả chỉ mang tính tham khảo.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tienichnhanh.vercel.app/sitemap.xml

@@ -1,0 +1,51 @@
+<!--{"title":"Đổi lịch Âm sang Dương, Dương sang Âm — Xem lịch âm hôm nay","description":"Chuyển đổi ngày Dương lịch sang Âm lịch và ngược lại, chính xác theo múi giờ Việt Nam. Xem ngày can chi, năm can chi và lịch âm hôm nay.","h1":"Đổi lịch Âm ⇄ Dương","short":"Lịch âm","category":"tool","icon":"🌙","order":15,
+"faq":[["Lịch âm Việt Nam có giống lịch âm Trung Quốc không?","Phần lớn trùng nhau, nhưng lịch âm Việt Nam tính theo múi giờ UTC+7 còn lịch Trung Quốc theo UTC+8, nên một số năm ngày Tết hoặc tháng nhuận có thể lệch nhau."],
+["Tháng nhuận âm lịch là gì?","Khoảng 2–3 năm âm lịch có một năm 13 tháng để khớp với chu kỳ mặt trời. Tháng thêm vào gọi là tháng nhuận và mang số của tháng liền trước."]]}-->
+<script src="/assets/amlich.js"></script>
+<div class="box" id="today"></div>
+<div class="box">
+  <h2 style="margin-top:0">Dương lịch → Âm lịch</h2>
+  <div class="form"><label>Chọn ngày dương lịch<input id="sd" type="date"></label></div>
+  <div class="result" id="o1"></div>
+</div>
+<div class="box">
+  <h2 style="margin-top:0">Âm lịch → Dương lịch</h2>
+  <div class="form">
+    <label>Ngày âm<input id="ld" type="number" min="1" max="30" value="1"></label>
+    <label>Tháng âm<input id="lm" type="number" min="1" max="12" value="1"></label>
+    <label>Năm<input id="ly" type="number" value="2027"></label>
+    <label>Tháng nhuận?<select id="ll"><option value="0">Không</option><option value="1">Có</option></select></label>
+  </div>
+  <p style="margin-top:14px"><button class="btn" id="b2">Đổi sang dương lịch</button></p>
+  <div class="result" id="o2"></div>
+</div>
+<section class="article">
+<h2>Về cách tính lịch âm</h2>
+<p>Âm lịch Việt Nam là âm dương lịch: tháng bắt đầu vào ngày Sóc (trăng mới), còn năm được điều chỉnh theo vị trí mặt trời bằng tháng nhuận. Công cụ dùng thuật toán thiên văn tính điểm Sóc và trung khí theo giờ Hà Nội (UTC+7).</p>
+</section>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const WD = ['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+  function describe(d,m,y){
+    const [ld,lm,ly,leap] = AmLich.solar2lunar(d,m,y);
+    const jd = AmLich.jdFromDate(d,m,y);
+    const wd = WD[new Date(y,m-1,d).getDay()];
+    return `<p>${wd}, ngày ${d}/${m}/${y} dương lịch là:</p>
+      <div class="big-num">${ld}/${lm}${leap?' (nhuận)':''}/${ly} âm lịch</div>
+      <p>Ngày <b>${AmLich.dayCanChi(jd)}</b>, tháng <b>${AmLich.monthCanChi(lm,ly)}</b>, năm <b>${AmLich.yearCanChi(ly)}</b></p>`;
+  }
+  function s2l(){ const v = $('sd').value; if(!v) return; const [y,m,d] = v.split('-').map(Number); $('o1').innerHTML = describe(d,m,y); }
+  function l2s(){
+    const r = AmLich.lunar2solar(+$('ld').value, +$('lm').value, +$('ly').value, +$('ll').value);
+    $('o2').innerHTML = r ? `<div class="big-num">${r[0]}/${r[1]}/${r[2]} dương lịch</div>` : '<p>Năm này không có tháng nhuận như vậy.</p>';
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const t = new Date();
+    $('today').innerHTML = '<h2 style="margin-top:0">📅 Lịch âm hôm nay</h2>' + describe(t.getDate(), t.getMonth()+1, t.getFullYear());
+    $('sd').value = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    $('sd').onchange = s2l; s2l();
+    $('b2').onclick = l2s; l2s();
+  });
+})();
+</script>
