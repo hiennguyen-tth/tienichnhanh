@@ -1,0 +1,28 @@
+<!--{"title":"Đếm ngược Tết Nguyên Đán — Còn bao nhiêu ngày nữa đến Tết?","description":"Đồng hồ đếm ngược đến Tết Nguyên Đán (mùng 1 tháng Giêng âm lịch) chính xác theo lịch Việt Nam: còn bao nhiêu ngày, giờ, phút, giây nữa là Tết.","h1":"Đếm ngược Tết Nguyên Đán","short":"Đếm ngược Tết","category":"life","icon":"🧧","order":16,
+"faq":[["Tết Nguyên Đán rơi vào ngày nào?","Tết Nguyên Đán là ngày mùng 1 tháng Giêng âm lịch. Ngày dương lịch thay đổi mỗi năm, thường rơi vào khoảng từ 21/1 đến 20/2."],
+["Vì sao Tết mỗi năm một ngày khác nhau?","Vì Tết theo âm lịch, dựa trên chu kỳ mặt trăng khoảng 29,5 ngày mỗi tháng, nên ngày dương lịch tương ứng dịch chuyển hằng năm."]]}-->
+<script src="/assets/amlich.js"></script>
+<style>.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}.cd div{background:#b91c1c;color:#fff;border-radius:14px;padding:16px 4px}.cd b{display:block;font-size:clamp(1.8rem,8vw,3rem);line-height:1.1}.cd span{font-size:.85rem;opacity:.9}</style>
+<div class="box" style="background:#fff7ed">
+  <p id="tetInfo" style="font-weight:700"></p>
+  <div class="cd"><div><b id="dd">0</b><span>ngày</span></div><div><b id="hh">0</b><span>giờ</span></div><div><b id="mm">0</b><span>phút</span></div><div><b id="ss">0</b><span>giây</span></div></div>
+</div>
+<div class="box"><h2 style="margin-top:0">Lịch Tết các năm tới</h2><div class="scroll"><table id="tbl"><tr><th>Năm âm lịch</th><th>Mùng 1 Tết (dương lịch)</th><th>Thứ</th></tr></table></div></div>
+<section class="article"><h2>Chuẩn bị đón Tết</h2><p>Khoảng một tháng trước Tết, nhiều gia đình bắt đầu dọn dẹp nhà cửa, lên kế hoạch mua sắm và đặt vé về quê. Ngày 23 tháng Chạp là lễ tiễn ông Công ông Táo về trời, còn đêm 30 (hoặc 29 nếu tháng thiếu) là đêm Giao thừa.</p>
+<p>Xem thêm: <a href="/doi-lich-am-duong/">Đổi lịch âm dương</a> để tra ngày âm của bất kỳ ngày nào.</p></section>
+<script>
+(function(){
+  const $ = id => document.getElementById(id), WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+  // Vietnam time (UTC+7) regardless of visitor's timezone
+  const vnNow = () => new Date(Date.now() + 7*3600e3);
+  function tetDate(ly){ const [d,m,y] = AmLich.lunar2solar(1,1,ly,0); return {d,m,y, t: Date.UTC(y,m-1,d) - 7*3600e3}; }
+  function next(){ const n = vnNow(); let ly = n.getUTCFullYear(); let t = tetDate(ly); if(t.t <= Date.now()) { ly++; t = tetDate(ly);} return {ly, ...t}; }
+  document.addEventListener('DOMContentLoaded', () => {
+    const T = next();
+    $('tetInfo').textContent = `Tết ${AmLich.yearCanChi(T.ly)} ${T.ly}: ${WD[new Date(Date.UTC(T.y,T.m-1,T.d)).getUTCDay()]}, ngày ${T.d}/${T.m}/${T.y}`;
+    const tick = () => { let s = Math.max(0, (T.t - Date.now())/1000|0); $('dd').textContent = s/86400|0; s%=86400; $('hh').textContent = s/3600|0; s%=3600; $('mm').textContent = s/60|0; $('ss').textContent = s%60; };
+    tick(); setInterval(tick, 1000);
+    for(let y=T.ly; y<T.ly+6; y++){ const t = tetDate(y); $('tbl').insertAdjacentHTML('beforeend', `<tr><td>${AmLich.yearCanChi(y)} ${y}</td><td>${t.d}/${t.m}/${t.y}</td><td>${WD[new Date(Date.UTC(t.y,t.m-1,t.d)).getUTCDay()]}</td></tr>`); }
+  });
+})();
+</script>

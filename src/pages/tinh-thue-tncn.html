@@ -1,0 +1,52 @@
+<!--{"title":"Tính thuế thu nhập cá nhân 2026 — Biểu thuế 5 bậc, giảm trừ 15,5 triệu","description":"Tính thuế TNCN từ tiền lương, tiền công theo tháng hoặc quyết toán cả năm 2026: biểu thuế lũy tiến 5 bậc, giảm trừ gia cảnh 15,5 triệu và 6,2 triệu/người phụ thuộc.","h1":"Tính thuế thu nhập cá nhân 2026","short":"Thuế TNCN","category":"tool","icon":"🧾","order":12,
+"faq":[["Thu nhập tính thuế được xác định như thế nào?","Thu nhập tính thuế = Thu nhập chịu thuế − Bảo hiểm bắt buộc − Giảm trừ gia cảnh (15,5 triệu/tháng cho bản thân và 6,2 triệu/tháng cho mỗi người phụ thuộc) − các khoản giảm trừ khác như từ thiện, nhân đạo."],
+["Quyết toán thuế TNCN theo năm khác tính theo tháng ra sao?","Khi quyết toán, toàn bộ thu nhập và giảm trừ của cả năm được cộng lại rồi áp biểu thuế năm (các bậc nhân 12). Nếu số thuế đã tạm nộp hàng tháng lớn hơn số phải nộp cả năm, bạn được hoàn phần chênh lệch."],
+["Tiền thưởng Tết có phải chịu thuế TNCN không?","Có. Tiền thưởng bằng tiền gắn với tiền lương, tiền công được cộng vào thu nhập chịu thuế của tháng nhận thưởng, trừ một số khoản thưởng được miễn theo quy định."]]}-->
+<div class="box">
+  <div class="form">
+    <label>Kỳ tính<select id="period"><option value="1">Theo tháng</option><option value="12">Cả năm (quyết toán)</option></select></label>
+    <label><span id="lblInc">Thu nhập chịu thuế trong tháng (đồng)</span><input id="inc" data-money inputmode="numeric" value="35000000"></label>
+    <label><span id="lblIns">Bảo hiểm bắt buộc đã đóng (đồng)</span><input id="ins" data-money inputmode="numeric" value="3675000"></label>
+    <label>Số người phụ thuộc<input id="deps" type="number" min="0" value="1"></label>
+    <label><span id="lblOther">Giảm trừ khác: từ thiện, nhân đạo (đồng)</span><input id="other" data-money inputmode="numeric" value="0"></label>
+    <label id="paidWrap" style="display:none">Thuế đã tạm nộp trong năm (đồng)<input id="paid" data-money inputmode="numeric" value="0"></label>
+  </div>
+  <p style="margin-top:14px"><button class="btn" id="calc">Tính thuế</button></p>
+  <div class="result" id="out"></div>
+</div>
+<section class="article">
+<h2>Cách tính thuế TNCN theo phương pháp lũy tiến từng phần</h2>
+<p>Thu nhập tính thuế được chia thành các phần tương ứng với từng bậc; mỗi phần nhân với thuế suất của bậc đó rồi cộng lại. Với kỳ tính theo năm, mức trần mỗi bậc được nhân 12 (ví dụ bậc 1 là đến 120 triệu đồng/năm).</p>
+<div class="scroll"><table><tr><th>Bậc</th><th>Thu nhập tính thuế/tháng</th><th>Thu nhập tính thuế/năm</th><th>Thuế suất</th></tr>
+<tr><td>1</td><td>Đến 10 triệu</td><td>Đến 120 triệu</td><td>5%</td></tr>
+<tr><td>2</td><td>Trên 10 – 30 triệu</td><td>Trên 120 – 360 triệu</td><td>10%</td></tr>
+<tr><td>3</td><td>Trên 30 – 60 triệu</td><td>Trên 360 – 720 triệu</td><td>20%</td></tr>
+<tr><td>4</td><td>Trên 60 – 100 triệu</td><td>Trên 720 – 1.200 triệu</td><td>30%</td></tr>
+<tr><td>5</td><td>Trên 100 triệu</td><td>Trên 1.200 triệu</td><td>35%</td></tr></table></div>
+<p>Muốn tính từ lương Gross ra số tiền thực nhận, dùng công cụ <a href="/tinh-luong-gross-net/">Tính lương Gross ⇄ Net</a>.</p>
+</section>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const B = [[10e6,.05],[30e6,.10],[60e6,.20],[100e6,.30],[Infinity,.35]];
+  function run(){
+    const k = +$('period').value;
+    const ded = (15.5e6 + 6.2e6*Math.max(0,+$('deps').value||0))*k;
+    const taxable = Math.max(0, num($('inc').value) - num($('ins').value) - num($('other').value) - ded);
+    let t=0, prev=0, rows='';
+    B.forEach(([cap,r],i) => { const c = cap*k; if(taxable>prev){ const part = Math.min(taxable,c)-prev; t += part*r; rows += `<tr><td>Bậc ${i+1} (${r*100}%)</td><td>${VND(part)}</td><td>${VND(part*r)}</td></tr>`; } prev=c; });
+    let extra = '';
+    if(k===12){ const d = num($('paid').value) - t; extra = d>=0 ? `<p>Bạn được <b>hoàn ${VND(d)}</b> so với số đã tạm nộp.</p>` : `<p>Bạn phải <b>nộp thêm ${VND(-d)}</b>.</p>`; }
+    $('out').innerHTML = `<p>Giảm trừ gia cảnh: <b>${VND(ded)}</b> · Thu nhập tính thuế: <b>${VND(taxable)}</b></p>
+      <p>Thuế TNCN phải nộp ${k===12?'cả năm':'trong tháng'}:</p><div class="big-num">${VND(t)}</div>${extra}
+      ${rows?`<div class="scroll"><table><tr><th>Bậc</th><th>Phần thu nhập</th><th>Thuế</th></tr>${rows}</table></div>`:'<p>Thu nhập chưa đến mức phải nộp thuế.</p>'}`;
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    $('period').onchange = () => { const y = $('period').value==='12';
+      $('lblInc').textContent = y?'Tổng thu nhập chịu thuế cả năm (đồng)':'Thu nhập chịu thuế trong tháng (đồng)';
+      $('lblIns').textContent = y?'Tổng bảo hiểm bắt buộc cả năm (đồng)':'Bảo hiểm bắt buộc đã đóng (đồng)';
+      $('paidWrap').style.display = y?'':'none'; run(); };
+    $('calc').onclick = run; run();
+  });
+})();
+</script>

@@ -1,0 +1,34 @@
+<!--{"title":"Tính số ngày giữa hai ngày, cộng trừ ngày — Tính tuổi chính xác","description":"Đếm số ngày giữa hai mốc thời gian, cộng hoặc trừ số ngày vào một ngày, tính số ngày làm việc và tính tuổi chính xác theo năm, tháng, ngày.","h1":"Tính ngày & tính tuổi","short":"Tính ngày","category":"life","icon":"📆","order":18,
+"faq":[["Cách tính số ngày giữa hai ngày?","Lấy ngày kết thúc trừ ngày bắt đầu. Công cụ cho kết quả không tính ngày bắt đầu; nếu muốn tính cả hai đầu, cộng thêm 1 ngày."],
+["Ngày làm việc được tính thế nào?","Công cụ đếm các ngày từ thứ Hai đến thứ Sáu, chưa trừ ngày nghỉ lễ. Bạn tự trừ thêm số ngày lễ rơi vào khoảng thời gian đó."]]}-->
+<div class="box"><h2 style="margin-top:0">Khoảng cách giữa hai ngày</h2>
+  <div class="form"><label>Từ ngày<input id="d1" type="date"></label><label>Đến ngày<input id="d2" type="date"></label></div>
+  <div class="result" id="o1"></div></div>
+<div class="box"><h2 style="margin-top:0">Cộng / trừ ngày</h2>
+  <div class="form"><label>Ngày gốc<input id="d3" type="date"></label><label>Số ngày (âm để trừ)<input id="n3" type="number" value="90"></label></div>
+  <div class="result" id="o2"></div></div>
+<div class="box"><h2 style="margin-top:0">Tính tuổi</h2>
+  <div class="form"><label>Ngày sinh<input id="d4" type="date" value="1995-08-20"></label></div>
+  <div class="result" id="o3"></div></div>
+<script>
+(function(){
+  const $ = id => document.getElementById(id), DAY = 864e5, WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+  const P = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m-1,d); };
+  const F = t => { const d = new Date(t); return `${WD[d.getUTCDay()]}, ${d.getUTCDate()}/${d.getUTCMonth()+1}/${d.getUTCFullYear()}`; };
+  const today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; };
+  function diff(){ if(!$('d1').value||!$('d2').value) return; const a=P($('d1').value), b=P($('d2').value), n=Math.round((b-a)/DAY);
+    let w=0; const s=Math.min(a,b), e=Math.max(a,b); for(let t=s;t<e;t+=DAY){ const g=new Date(t).getUTCDay(); if(g>0&&g<6) w++; }
+    $('o1').innerHTML = `<div class="big-num">${n.toLocaleString('vi-VN')} ngày</div><p>≈ ${(Math.abs(n)/7).toFixed(1)} tuần · ${(Math.abs(n)/30.44).toFixed(1)} tháng · ${w} ngày làm việc (T2–T6)</p>`; }
+  function add(){ if(!$('d3').value) return; $('o2').innerHTML = `<div class="big-num">${F(P($('d3').value) + (+$('n3').value||0)*DAY)}</div>`; }
+  function age(){ if(!$('d4').value) return; const [y,m,d] = $('d4').value.split('-').map(Number), n = new Date();
+    let Y = n.getFullYear()-y, M = n.getMonth()+1-m, D = n.getDate()-d;
+    if(D<0){ M--; D += new Date(n.getFullYear(), n.getMonth(), 0).getDate(); } if(M<0){ Y--; M+=12; }
+    const days = Math.floor((P(today()) - P($('d4').value))/DAY);
+    $('o3').innerHTML = `<div class="big-num">${Y} tuổi ${M} tháng ${D} ngày</div><p>Bạn đã sống ${days.toLocaleString('vi-VN')} ngày. Tuổi mụ: ${n.getFullYear()-y+1}.</p>`; }
+  document.addEventListener('DOMContentLoaded', () => {
+    const t = today(), n = new Date(); $('d1').value = t; $('d3').value = t; $('d2').value = `${n.getFullYear()+1}-01-01`;
+    ['d1','d2'].forEach(i => $(i).onchange = diff); ['d3','n3'].forEach(i => $(i).oninput = add); $('d4').onchange = age;
+    diff(); add(); age();
+  });
+})();
+</script>

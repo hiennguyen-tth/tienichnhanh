@@ -1,0 +1,31 @@
+<!--{"title":"Tính phần trăm online — X% của Y, tăng giảm bao nhiêu phần trăm","description":"Máy tính phần trăm nhanh: tìm X% của một số, một số chiếm bao nhiêu phần trăm, tính phần trăm tăng giảm, tính giá sau giảm giá và giá trước khi giảm.","h1":"Tính phần trăm","short":"Phần trăm","category":"life","icon":"％","order":32,
+"faq":[["Cách tính phần trăm tăng giảm?","Phần trăm thay đổi = (Giá trị mới − Giá trị cũ) ÷ Giá trị cũ × 100%. Kết quả dương là tăng, âm là giảm."],
+["Giảm giá 30% thì trả bao nhiêu?","Giá sau giảm = Giá gốc × (1 − 30%) = Giá gốc × 0,7. Ví dụ món hàng 500.000 đ giảm 30% còn 350.000 đ."]]}-->
+<style>.pc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pc input{width:140px}.pc b{color:var(--brand);font-size:1.15rem}</style>
+<div class="box"><h2 style="margin-top:0">1. X% của Y là bao nhiêu?</h2>
+<div class="pc"><input id="a1" type="number" value="15"> % của <input id="a2" type="number" value="2000000"> = <b id="r1"></b></div></div>
+<div class="box"><h2 style="margin-top:0">2. X chiếm bao nhiêu % của Y?</h2>
+<div class="pc"><input id="b1" type="number" value="45"> là bao nhiêu % của <input id="b2" type="number" value="60"> = <b id="r2"></b></div></div>
+<div class="box"><h2 style="margin-top:0">3. Tăng / giảm bao nhiêu %?</h2>
+<div class="pc">Từ <input id="c1" type="number" value="80000"> lên <input id="c2" type="number" value="100000"> = <b id="r3"></b></div></div>
+<div class="box"><h2 style="margin-top:0">4. Giá sau khi giảm giá</h2>
+<div class="pc">Giá <input id="d1" type="number" value="500000"> giảm <input id="d2" type="number" value="30"> % = <b id="r4"></b></div></div>
+<div class="box"><h2 style="margin-top:0">5. Giá gốc trước khi giảm</h2>
+<div class="pc">Đã giảm <input id="e1" type="number" value="20"> %, còn <input id="e2" type="number" value="400000"> → giá gốc <b id="r5"></b></div></div>
+<section class="article"><h2>Công thức phần trăm thường dùng</h2><ul>
+<li>X% của Y = Y × X ÷ 100</li><li>X chiếm bao nhiêu % của Y = X ÷ Y × 100</li>
+<li>% thay đổi = (Mới − Cũ) ÷ Cũ × 100</li><li>Giá gốc = Giá sau giảm ÷ (1 − % giảm ÷ 100)</li></ul></section>
+<script>
+(function(){
+  const $ = id => document.getElementById(id), v = id => parseFloat($(id).value)||0;
+  const f = n => isFinite(n) ? (+n.toFixed(4)).toLocaleString('vi-VN') : '—';
+  function run(){
+    $('r1').textContent = f(v('a1')*v('a2')/100);
+    $('r2').textContent = f(v('b1')/v('b2')*100) + '%';
+    const c = (v('c2')-v('c1'))/v('c1')*100; $('r3').textContent = (c>=0?'tăng ':'giảm ') + f(Math.abs(c)) + '%';
+    $('r4').textContent = f(v('d1')*(1-v('d2')/100)) + ' (tiết kiệm ' + f(v('d1')*v('d2')/100) + ')';
+    $('r5').textContent = f(v('e2')/(1-v('e1')/100));
+  }
+  document.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.pc input').forEach(i => i.oninput = run); run(); });
+})();
+</script>
