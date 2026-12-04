@@ -1,6 +1,22 @@
 {
   "site_name": "Tiện Ích Nhanh",
-  "base_url": "https://tienichnhanh.vercel.app",
+  "base_url": "https://tienichnhanh.pages.dev",
   "contact_email": "nguyenvanhien200895@gmail.com",
-  "adsense_client": "ca-pub-2330743593269954"
+  "adsense_client": "ca-pub-2330743593269954",
+  "tagline": "công cụ tính toán tài chính và đời sống miễn phí cho người Việt, chạy ngay trên trình duyệt, không cần đăng ký.",
+  "home_title": "Tiện Ích Nhanh — Tính lương Gross Net 2026, thuế TNCN, lãi vay, lịch âm",
+  "home_description": "Công cụ miễn phí cho người Việt: tính lương Gross sang Net 2026, thuế TNCN, lãi vay ngân hàng, lãi tiết kiệm, đổi lịch âm dương, đếm ngược Tết, tính phần trăm, BMI.",
+  "home_h1": "Tiện Ích Nhanh — Công cụ tính toán cho người Việt",
+  "home_lead": "Tính lương, thuế, lãi vay, tiết kiệm, ngày tháng và lịch âm — nhanh, chính xác theo quy định mới nhất, miễn phí và không cần cài đặt.",
+  "home_sections": [
+    [
+      "tool",
+      "💼 Tài chính & lương"
+    ],
+    [
+      "life",
+      "📅 Ngày tháng & đời sống"
+    ]
+  ],
+  "related_label": "Công cụ khác"
 }

@@ -52,9 +52,7 @@ def url_for(slug):
 
 
 def nav_html(pages):
-    tools = [p for p in pages if p["category"] == "tool"]
-    games = [p for p in pages if p["category"] == "game"]
-    links = "".join(f'<a href="/{p["slug"]}/">{p["icon"]} {html.escape(p["short"] if "short" in p else p["h1"])}</a>' for p in tools + games)
+    links = "".join(f'<a href="/{p["slug"]}/">{p["icon"]} {html.escape(p.get("short", p["h1"]))}</a>' for p in pages if p["category"] != "info")
     return links
 
 
@@ -62,23 +60,23 @@ def page_html(p, pages):
     title = p["title"]
     desc = p["description"]
     canonical = url_for(p["slug"])
-    related = [q for q in pages if q["category"] in ("tool", "game") and q["slug"] != p["slug"]][:6]
+    related = [q for q in pages if q["category"] != "info" and q["slug"] != p["slug"]][:8]
     related_html = ""
-    if p["category"] in ("tool", "game") and related:
+    if p["category"] != "info" and related:
         cards = "".join(
             f'<a class="card" href="/{q["slug"]}/"><span class="ic">{q["icon"]}</span><b>{html.escape(q["h1"])}</b></a>'
             for q in related
         )
-        related_html = f'<section class="related"><h2>Công cụ khác</h2><div class="grid">{cards}</div></section>'
+        related_html = f'<section class="related"><h2>{CONFIG.get("related_label", "Xem thêm")}</h2><div class="grid">{cards}</div></section>'
     ld = {
         "@context": "https://schema.org",
-        "@type": "WebApplication" if p["category"] in ("tool", "game") else "WebPage",
+        "@type": "WebApplication" if p["category"] != "info" else "WebPage",
         "name": p["h1"],
         "url": canonical,
         "description": desc,
         "inLanguage": "vi",
     }
-    if p["category"] in ("tool", "game"):
+    if p["category"] != "info":
         ld["applicationCategory"] = "GameApplication" if p["category"] == "game" else "UtilitiesApplication"
         ld["operatingSystem"] = "Any"
         ld["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "VND"}
@@ -137,7 +135,7 @@ def page_html(p, pages):
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p><b>{SITE}</b> — công cụ tính toán và trò chơi miễn phí, chạy ngay trên trình duyệt, không cần đăng ký.</p>
+    <p><b>{SITE}</b> — {CONFIG["tagline"]}</p>
     <p><a href="/gioi-thieu/">Giới thiệu</a> · <a href="/lien-he/">Liên hệ</a> · <a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a> · <a href="/dieu-khoan/">Điều khoản</a></p>
     <p class="muted">Cập nhật: {updated}. Kết quả chỉ mang tính tham khảo.</p>
   </div>
@@ -148,25 +146,23 @@ def page_html(p, pages):
 
 
 def build_index(pages):
-    tools = [p for p in pages if p["category"] == "tool"]
-    games = [p for p in pages if p["category"] == "game"]
-
     def cards(items):
         return "".join(
             f'<a class="card big" href="/{p["slug"]}/"><span class="ic">{p["icon"]}</span><b>{html.escape(p["h1"])}</b><small>{html.escape(p["description"][:110])}</small></a>'
             for p in items
         )
 
-    body = f"""<p class="lead">Bộ công cụ tính toán cho người Việt — tính lương, lãi vay, lịch âm, sức khỏe — cùng các trò chơi trí tuệ mỗi ngày. Miễn phí, nhanh, không cần cài đặt.</p>
-<h2>🧮 Công cụ tính toán</h2>
-<div class="grid">{cards(tools)}</div>
-<h2>🎮 Trò chơi trí tuệ</h2>
-<div class="grid">{cards(games)}</div>"""
+    sections = CONFIG.get("home_sections", [["tool", "🧮 Công cụ"], ["game", "🎮 Trò chơi"]])
+    body = f'<p class="lead">{CONFIG["home_lead"]}</p>'
+    for cat, label in sections:
+        items = [p for p in pages if p["category"] == cat]
+        if items:
+            body += f"<h2>{label}</h2><div class=\"grid\">{cards(items)}</div>"
     return {
         "slug": "index",
-        "title": f"{SITE} — Tính lương Gross Net, lãi vay, lịch âm & game trí tuệ 2026",
-        "description": "Công cụ miễn phí: tính lương Gross sang Net 2026, tính lãi vay ngân hàng, đổi lịch âm dương, tính lãi tiết kiệm, BMI và game Sudoku, 2048 mỗi ngày.",
-        "h1": f"{SITE} — Công cụ & trò chơi miễn phí",
+        "title": CONFIG["home_title"],
+        "description": CONFIG["home_description"],
+        "h1": CONFIG["home_h1"],
         "category": "info",
         "body": body,
     }
